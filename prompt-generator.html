@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prompt Generator - Transform Your Prompts</title>
+  <style>
+    :root {
+      --bg1: #0f172a;
+      --bg2: #111827;
+      --card: #1f2937;
+      --card2: #0b1220;
+      --accent: #38bdf8;
+      --accent2: #8b5cf6;
+      --accent3: #22c55e;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: rgba(255, 255, 255, 0.08);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.15), transparent 30%),
+        radial-gradient(circle at top right, rgba(139, 92, 246, 0.15), transparent 25%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: min(1000px, 92vw);
+      margin: 0 auto;
+      padding: 40px 0 60px;
+    }
+
+    .header {
+      text-align: center;
+      padding: 40px 24px 28px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(139, 92, 246, 0.12));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      margin-bottom: 28px;
+    }
+
+    .header h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.1;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #c9f3ff;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(17, 24, 39, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel h2 {
+      margin: 0 0 16px;
+      font-size: 1.3rem;
+      color: var(--accent);
+    }
+
+    .panel h3 {
+      margin: 16px 0 8px;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .panel p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    textarea, select, input {
+      width: 100%;
+      padding: 12px;
+      background: rgba(31, 41, 55, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      resize: vertical;
+      transition: all 0.2s ease;
+    }
+
+    textarea:focus, select:focus, input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: rgba(31, 41, 55, 0.9);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+    }
+
+    textarea {
+      min-height: 120px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .option-card {
+      padding: 12px;
+      background: rgba(31, 41, 55, 0.5);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .option-card input[type="checkbox"] {
+      width: auto;
+      margin-right: 8px;
+      cursor: pointer;
+    }
+
+    .option-card label {
+      margin: 0;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .option-card:hover {
+      background: rgba(31, 41, 55, 0.8);
+      border-color: var(--accent);
+    }
+
+    .button-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-generate {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+      box-shadow: 0 10px 25px rgba(56, 189, 248, 0.3);
+    }
+
+    .btn-generate:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 35px rgba(56, 189, 248, 0.4);
+    }
+
+    .btn-generate:active {
+      transform: translateY(0);
+    }
+
+    .btn-copy {
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .btn-copy:hover {
+      background: rgba(56, 189, 248, 0.3);
+    }
+
+    .btn-clear {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fecaca;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-clear:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    .output-section {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(17, 24, 39, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .output-section h2 {
+      margin: 0 0 16px;
+      font-size: 1.3rem;
+      color: var(--accent3);
+    }
+
+    .analysis {
+      background: rgba(31, 41, 55, 0.5);
+      border-left: 3px solid var(--accent2);
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .analysis.show {
+      display: block;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .analysis-item {
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .analysis-item strong {
+      color: var(--accent2);
+    }
+
+    .analysis-item p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .optimized-prompt {
+      background: #020617;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 12px;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #dbeafe;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      min-height: 120px;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .copy-feedback {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--accent3);
+      color: white;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(-20px);
+      transition: all 0.3s ease;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .copy-feedback.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Mobile-First Responsive Design */
+    @media (max-width: 480px) {
+      .container {
+        width: 95vw;
+        padding: 20px 0 40px;
+      }
+
+      .header {
+        padding: 24px 16px;
+        margin-bottom: 20px;
+      }
+
+      .header h1 {
+        font-size: 1.5rem;
+        margin-bottom: 8px;
+      }
+
+      .header p {
+        font-size: 0.9rem;
+      }
+
+      .panel {
+        padding: 16px;
+        border-radius: 12px;
+        margin-bottom: 16px;
+      }
+
+      .panel h2 {
+        font-size: 1.1rem;
+        margin-bottom: 12px;
+      }
+
+      textarea, select, input {
+        padding: 10px;
+        font-size: 16px;
+      }
+
+      textarea {
+        min-height: 100px;
+      }
+
+      .button-group {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      button {
+        padding: 10px 16px;
+        font-size: 0.9rem;
+      }
+
+      .optimized-prompt {
+        padding: 12px;
+        font-size: 0.85rem;
+        min-height: 100px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .stat {
+        padding: 8px;
+      }
+
+      .stat-value {
+        font-size: 1.4rem;
+      }
+
+      .stat-label {
+        font-size: 0.75rem;
+      }
+    }
+
+    /* Tablet Responsive Design */
+    @media (min-width: 481px) and (max-width: 768px) {
+      .container {
+        width: 93vw;
+        padding: 30px 0 50px;
+      }
+
+      .header {
+        padding: 32px 20px;
+        margin-bottom: 24px;
+      }
+
+      .header h1 {
+        font-size: 2rem;
+        margin-bottom: 10px;
+      }
+
+      .header p {
+        font-size: 0.95rem;
+      }
+
+      .panel {
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+
+      textarea {
+        min-height: 110px;
+      }
+
+      .optimized-prompt {
+        padding: 14px;
+        font-size: 0.9rem;
+        min-height: 110px;
+      }
+
+      button {
+        padding: 11px 18px;
+      }
+    }
+
+    /* Small Desktop */
+    @media (min-width: 769px) and (max-width: 1024px) {
+      .container {
+        width: min(900px, 93vw);
+        padding: 35px 0 55px;
+      }
+    }
+
+    /* Large Desktop and Ultra-wide */
+    @media (min-width: 1025px) {
+      .container {
+        width: min(1000px, 92vw);
+      }
+    }
+
+    /* Touch-friendly improvements for mobile and tablet */
+    @media (hover: none) and (pointer: coarse) {
+      button {
+        padding: 12px 20px;
+        min-height: 44px;
+        min-width: 44px;
+      }
+
+      textarea, select, input {
+        padding: 12px;
+        font-size: 16px;
+      }
+
+      .option-card {
+        padding: 14px;
+      }
+
+      .option-card label {
+        font-size: 0.95rem;
+      }
+    }
+
+    /* Landscape mode adjustments */
+    @media (max-height: 600px) and (orientation: landscape) {
+      .container {
+        padding: 20px 0 30px;
+      }
+
+      .header {
+        padding: 20px 16px;
+        margin-bottom: 16px;
+      }
+
+      .header h1 {
+        font-size: 1.4rem;
+        margin-bottom: 6px;
+      }
+
+      textarea {
+        min-height: 80px;
+      }
+
+      .optimized-prompt {
+        min-height: 80px;
+      }
+    }
+
+    /* Dark mode support */
+    @media (prefers-color-scheme: dark) {
+      body {
+        background:
+          radial-gradient(circle at top left, rgba(56, 189, 248, 0.1), transparent 30%),
+          radial-gradient(circle at top right, rgba(139, 92, 246, 0.1), transparent 25%),
+          linear-gradient(180deg, var(--bg1), var(--bg2));
+      }
+    }
+
+    /* Light mode support */
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg1: #f8fafc;
+        --bg2: #f1f5f9;
+        --card: #e2e8f0;
+        --card2: #cbd5e1;
+        --text: #1e293b;
+        --muted: #64748b;
+      }
+    }
+
+    /* Print styles */
+    @media print {
+      .button-group, .header p, .tips-panel, .how-it-works-section {
+        display: none !important;
+      }
+
+      .panel, .output-section {
+        page-break-inside: avoid;
+        box-shadow: none;
+        border: 1px solid #ccc;
+      }
+    }
+
+    /* High contrast mode */
+    @media (prefers-contrast: more) {
+      body {
+        font-weight: 500;
+      }
+
+      button {
+        border: 2px solid currentColor;
+      }
+
+      .panel {
+        border-width: 2px;
+      }
+    }
+
+    .status-indicator {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .status-indicator.analyzing {
+      background: var(--accent);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .status-indicator.done {
+      background: var(--accent3);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .stat {
+      background: rgba(31, 41, 55, 0.5);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .section-divider {
+      margin: 28px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .info-box {
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 3px solid var(--accent);
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+
+    .info-box p {
+      margin: 0;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .tips-panel {
+      display: none !important;
+    }
+
+    .how-it-works-section {
+      display: none !important;
+    }
+
+    .options-grid {
+      display: none !important;
+    }
+
+    h3:has(+ .options-grid) {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="badge">Intelligent Prompt Engineering</div>
+      <h1>Prompt Generator</h1>
+      <p>Transform raw prompts into optimized, structured instructions for better AI responses</p>
+    </div>
+
+    <div class="main-grid">
+      <!-- Input Panel -->
+      <div class="panel">
+        <h2>📝 Raw Prompt</h2>
+        <p>Paste your original, unrefined prompt here</p>
+
+        <div class="input-group">
+          <label>Your prompt</label>
+          <textarea id="rawPrompt" placeholder="Example: Write a summary of the article&#10;&#10;The longer and more detailed your input, the better the generator can improve it."></textarea>
+        </div>
+
+        <div class="input-group">
+          <label>Target audience</label>
+          <select id="audience">
+            <option value="">Auto-detect from context</option>
+            <option value="beginner">Beginner / Non-technical</option>
+            <option value="developer">Developer / Technical</option>
+            <option value="expert">Expert / Professional</option>
+            <option value="student">Student / Academic</option>
+            <option value="general">General audience</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label>Desired output format (optional)</label>
+          <select id="format">
+            <option value="">Auto-detect</option>
+            <option value="paragraph">Paragraph</option>
+            <option value="bullet">Bullet points</option>
+            <option value="numbered">Numbered list</option>
+            <option value="code">Code snippet</option>
+            <option value="conversation">Conversational</option>
+            <option value="structured">Structured outline</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label>Prompt Difficulty Level (1-10)</label>
+          <select id="difficultyLevel">
+            <option value="auto">Auto-upgrade (detect & enhance)</option>
+            <option value="1">1 - Basic Direct Prompts</option>
+            <option value="2">2 - Contextual Prompts</option>
+            <option value="3">3 - Structured Multi-Step</option>
+            <option value="4">4 - Constraint-Heavy</option>
+            <option value="5">5 - Role-Based Expert</option>
+            <option value="6">6 - Advanced Reasoning</option>
+            <option value="7">7 - Meta-Prompts</option>
+            <option value="8">8 - Agentic/Autonomous</option>
+            <option value="9">9 - Adversarial/Ambiguous</option>
+            <option value="10">10 - Frontier/Research-Level</option>
+          </select>
+          <small style="color: var(--muted); font-size: 0.85rem; margin-top: 4px; display: block;">
+            Select target level or use auto-upgrade to enhance your prompt intelligently
+          </small>
+        </div>
+
+        <h3 style="margin-top: 20px;">Optimization preferences</h3>
+        <div class="options-grid">
+          <div class="option-card">
+            <label>
+              <input type="checkbox" id="addContext" checked> Add context
+            </label>
+          </div>
+          <div class="option-card">
+            <label>
+              <input type="checkbox" id="addExamples" checked> Include examples
+            </label>
+          </div>
+          <div class="option-card">
+            <label>
+              <input type="checkbox" id="addConstraints" checked> Define constraints
+            </label>
+          </div>
+          <div class="option-card">
+            <label>
+              <input type="checkbox" id="stepByStep" checked> Step-by-step format
+            </label>
+          </div>
+        </div>
+
+        <div class="button-group">
+          <button class="btn-generate" onclick="generatePrompt()">✨ Generate Optimized Prompt</button>
+          <button class="btn-clear" onclick="clearAll()">Clear</button>
+        </div>
+      </div>
+
+      <!-- Quick Tips Panel -->
+      <div class="panel tips-panel">
+        <h2>💡 Tips for Better Results</h2>
+
+        <h3>What to include:</h3>
+        <ul style="margin: 0 0 16px; padding-left: 20px; color: var(--muted); font-size: 0.95rem;">
+          <li>What you want to accomplish</li>
+          <li>Who should understand the response</li>
+          <li>Expected output format</li>
+          <li>Any specific constraints or requirements</li>
+          <li>Context or background information</li>
+        </ul>
+
+        <div class="info-box">
+          <p><strong>Tip:</strong> More specific input = better optimization. Vague prompts often produce vague outputs.</p>
+        </div>
+
+        <h3>Common improvements:</h3>
+        <ul style="margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.95rem;">
+          <li>Reorder: Context first, request last</li>
+          <li>Clarify: Remove ambiguous language</li>
+          <li>Structure: Add clear sections</li>
+          <li>Constraint: Specify tone, length, format</li>
+          <li>Enhance: Add reasoning steps if needed</li>
+        </ul>
+
+        <h3 style="margin-top: 20px;">Examples:</h3>
+        <div style="background: rgba(31, 41, 55, 0.5); border-radius: 8px; padding: 10px; font-size: 0.85rem; margin-top: 10px;">
+          <p style="margin: 0 0 8px; cursor: pointer; color: var(--accent);" onclick="loadExample(1)">
+            → "Create a tutorial on React hooks"
+          </p>
+          <p style="margin: 0 0 8px; cursor: pointer; color: var(--accent);" onclick="loadExample(2)">
+            → "Explain machine learning for beginners"
+          </p>
+          <p style="margin: 0; cursor: pointer; color: var(--accent);" onclick="loadExample(3)">
+            → "Write code for a login form"
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Output Section -->
+    <div class="output-section">
+      <h2>✨ Optimized Prompt</h2>
+
+      <div id="statusDiv" style="display: none; margin-bottom: 16px;">
+        <span class="status-indicator analyzing"></span>
+        <span id="statusText">Analyzing your prompt...</span>
+      </div>
+
+      <div id="analysisDiv" class="analysis">
+        <div class="analysis-item">
+          <strong>🧠 Detected Intent:</strong>
+          <p id="intentResult"></p>
+        </div>
+        <div class="analysis-item">
+          <strong>🎯 Task Type:</strong>
+          <p id="taskTypeResult"></p>
+        </div>
+        <div class="analysis-item">
+          <strong>🔍 Key Constraints:</strong>
+          <p id="constraintsResult"></p>
+        </div>
+      </div>
+
+      <div id="statsDiv" class="stats" style="display: none;">
+        <div class="stat">
+          <div class="stat-value" id="charCount">0</div>
+          <div class="stat-label">Original length</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="improvementScore">0%</div>
+          <div class="stat-label">Improvement</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="clarityScore">0%</div>
+          <div class="stat-label">Clarity boost</div>
+        </div>
+      </div>
+
+      <div id="outputContainer" style="display: none;">
+        <div class="optimized-prompt" id="optimizedPromptText"></div>
+
+        <div class="button-group">
+          <button class="btn-copy" onclick="copyToClipboard()">📋 Copy to Clipboard</button>
+          <button class="btn-copy" onclick="downloadPrompt()">📥 Download</button>
+        </div>
+      </div>
+
+      <div id="placeholderDiv" style="text-align: center; padding: 40px 20px; color: var(--muted);">
+        <p style="font-size: 1.1rem; margin-bottom: 10px;">✨ Paste your prompt above and click "Generate"</p>
+        <p style="font-size: 0.95rem;">Your prompt will be optimized instantly</p>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- How It Works -->
+    <div class="panel how-it-works-section" style="text-align: center;">
+      <h2>How It Works</h2>
+      <p>The generator analyzes your input through these stages:</p>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 16px;">
+        <div style="padding: 12px; background: rgba(31, 41, 55, 0.5); border-radius: 10px; border-left: 3px solid var(--accent);">
+          <div style="font-weight: 600; color: var(--accent);">1. Parse</div>
+          <p style="margin: 6px 0 0; font-size: 0.9rem; color: var(--muted);">Understand meaning</p>
+        </div>
+        <div style="padding: 12px; background: rgba(31, 41, 55, 0.5); border-radius: 10px; border-left: 3px solid var(--accent2);">
+          <div style="font-weight: 600; color: var(--accent2);">2. Analyze</div>
+          <p style="margin: 6px 0 0; font-size: 0.9rem; color: var(--muted);">Extract details</p>
+        </div>
+        <div style="padding: 12px; background: rgba(31, 41, 55, 0.5); border-radius: 10px; border-left: 3px solid var(--accent3);">
+          <div style="font-weight: 600; color: var(--accent3);">3. Structure</div>
+          <p style="margin: 6px 0 0; font-size: 0.9rem; color: var(--muted);">Organize logically</p>
+        </div>
+        <div style="padding: 12px; background: rgba(31, 41, 55, 0.5); border-radius: 10px; border-left: 3px solid var(--accent);">
+          <div style="font-weight: 600; color: var(--accent);">4. Enhance</div>
+          <p style="margin: 6px 0 0; font-size: 0.9rem; color: var(--muted);">Optimize wording</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="copy-feedback" id="copyFeedback">✓ Copied to clipboard!</div>
+
+  <script>
+    // Sample prompts for quick loading
+    const examples = {
+      1: "Create a tutorial on React hooks",
+      2: "Explain machine learning for beginners",
+      3: "Write code for a login form"
+    };
+
+    function loadExample(num) {
+      document.getElementById('rawPrompt').value = examples[num];
+      document.getElementById('rawPrompt').focus();
+    }
+
+    function generatePrompt() {
+      const rawPrompt = document.getElementById('rawPrompt').value.trim();
+      
+      if (!rawPrompt) {
+        alert('Please enter a prompt to optimize');
+        return;
+      }
+
+      // Show status
+      showStatus(true);
+      
+      // Simulate processing
+      setTimeout(() => {
+        const optimized = optimizePrompt(rawPrompt);
+        displayResults(rawPrompt, optimized);
+        showStatus(false);
+      }, 800);
+    }
+
+    function optimizePrompt(rawPrompt) {
+      const audience = document.getElementById('audience').value;
+      const format = document.getElementById('format').value;
+      const targetLevel = document.getElementById('difficultyLevel')?.value || 'auto';
+
+      // Detect task type and difficulty level
+      const taskType = detectTaskType(rawPrompt);
+      const currentLevel = detectDifficultyLevel(rawPrompt);
+      
+      // Determine target difficulty
+      const finalLevel = targetLevel === 'auto' ? Math.min(currentLevel + 1, 9) : parseInt(targetLevel);
+      
+      // Apply task-specific optimization
+      let optimized = '';
+      
+      switch(taskType) {
+        case 'creative':
+          optimized = optimizeCreativePrompt(rawPrompt, audience);
+          break;
+        case 'technical':
+          optimized = optimizeTechnicalPrompt(rawPrompt, audience);
+          break;
+        case 'analytical':
+          optimized = optimizeAnalyticalPrompt(rawPrompt, audience);
+          break;
+        case 'instructional':
+          optimized = optimizeInstructionalPrompt(rawPrompt, audience);
+          break;
+        case 'informational':
+          optimized = optimizeInformationalPrompt(rawPrompt, audience);
+          break;
+        default:
+          optimized = optimizeGenericPrompt(rawPrompt, audience);
+      }
+
+      // Apply difficulty-level enhancements
+      optimized = enhanceByDifficultyLevel(optimized, taskType, currentLevel, finalLevel, audience);
+      
+      // Preserve and emphasize core intent from original prompt
+      optimized = rebuildPromptWithIntent(rawPrompt, optimized);
+
+      // Add format if specified
+      if (format && !optimized.includes(format)) {
+        optimized += `\n\nFormat: ${format}`;
+      }
+
+      return optimized;
+    }
+
+    function detectDifficultyLevel(prompt) {
+      const lower = prompt.toLowerCase();
+      const length = prompt.length;
+      const wordCount = prompt.split(/\s+/).length;
+      
+      // Level 10 indicators: research, frontier, novel, superintelligence, paradigm, AGI
+      if (lower.match(/paradigm|superintelligence|consciousness|alignment|AGI|frontier|novel.*reasoning|universal.*framework/i)) {
+        return 10;
+      }
+      
+      // Level 9 indicators: ambiguous, conflicting, vague, contradictory
+      if (lower.match(/ambiguous|make.*better|make.*interesting|optimize without|conflicting|contradictory|vague/i)) {
+        return 9;
+      }
+      
+      // Level 8 indicators: autonomous, agent, self-improving, workflow, pipeline
+      if (lower.match(/autonomous|agent|self-improv|workflow|pipeline|recursive|multi-agent|end-to-end/i)) {
+        return 8;
+      }
+      
+      // Level 7 indicators: meta, prompt engineering, system prompt, framework, rubric
+      if (lower.match(/prompt.*engineeri|system prompt|meta.*prompt|framework.*prompting|chain.*of.*thought|prompt.*template|generate.*prompt/i)) {
+        return 7;
+      }
+      
+      // Level 6 indicators: advanced reasoning, synthesis, governance, scalable, architecture
+      if (lower.match(/advanced|synthesis|governance|scalable.*architecture|complex.*reasoning|multi-domain|geopolitical|superintelligence/i)) {
+        return 6;
+      }
+      
+      // Level 5 indicators: expert, domain knowledge, act as, role, persona, specialist
+      if (lower.match(/act as|behave like|specialist|expert|consultant|analyst|professional reasoning|experienced/i)) {
+        return 5;
+      }
+      
+      // Level 4 indicators: constraints, specific formatting, under X words, without, limitations
+      if (lower.match(/without.*(?:using|loop)|under \d+ (?:words|characters|calor)|exactly \d+|constraint|strict|limitations|precision/i) ||
+          lower.match(/vegan.*\d+.*calor|ATS.*optim|without.*letter|minimalist/i)) {
+        return 4;
+      }
+      
+      // Level 3 indicators: multiple steps, analyze causes, design, create strategy, compare pros and cons
+      if (lower.match(/multi.*step|compare.*(?:and|vs)|design|strategy|roadmap|pros.*cons|causes.*impact|pattern/i) ||
+          wordCount > 20) {
+        return 3;
+      }
+      
+      // Level 2 indicators: audience, purpose, specific tone, beginner-friendly, formal
+      if (lower.match(/(?:for|to).*(?:beginner|child|year.*old|professional|first-time|audience)|tone|beginner|audience|purpose/i) ||
+          length > 80) {
+        return 2;
+      }
+      
+      // Level 1: simple, short, direct
+      return 1;
+    }
+
+    function enhanceByDifficultyLevel(prompt, taskType, currentLevel, targetLevel, audience) {
+      if (currentLevel >= targetLevel) {
+        return prompt;
+      }
+      
+      let enhanced = prompt;
+      
+      // Level 1→2: Add audience and context
+      if (targetLevel >= 2 && currentLevel < 2) {
+        enhanced = addContextAndAudience(enhanced, audience);
+      }
+      
+      // Level 2→3: Add structure and reasoning steps
+      if (targetLevel >= 3 && currentLevel < 3) {
+        enhanced = addStructuredSteps(enhanced);
+      }
+      
+      // Level 3→4: Add constraints and precision requirements
+      if (targetLevel >= 4 && currentLevel < 4) {
+        enhanced = addConstraintPrecision(enhanced);
+      }
+      
+      // Level 4→5: Add expertise and domain requirements
+      if (targetLevel >= 5 && currentLevel < 5) {
+        enhanced = addExpertiseRequirements(enhanced, taskType);
+      }
+      
+      // Level 5→6: Add advanced reasoning and tradeoff analysis
+      if (targetLevel >= 6 && currentLevel < 6) {
+        enhanced = addAdvancedReasoning(enhanced);
+      }
+      
+      // Level 6→7: Add meta-prompting and optimization directives
+      if (targetLevel >= 7 && currentLevel < 7) {
+        enhanced = addMetaOptimization(enhanced);
+      }
+      
+      // Level 7→8: Add autonomous agent capabilities
+      if (targetLevel >= 8 && currentLevel < 8) {
+        enhanced = addAgentCapabilities(enhanced);
+      }
+      
+      // Level 8→9: Add adversarial robustness
+      if (targetLevel >= 9 && currentLevel < 9) {
+        enhanced = addAdversarialRobustness(enhanced);
+      }
+      
+      return enhanced;
+    }
+
+    function addContextAndAudience(prompt, audience) {
+      if (prompt.toLowerCase().includes('audience') || prompt.toLowerCase().includes('for')) {
+        return prompt;
+      }
+      
+      let levelAudience = audience;
+      if (audience === 'auto-detect' || !audience || audience === '') {
+        levelAudience = 'general audience';
+      }
+      
+      return prompt + ` Tailor your response for a ${levelAudience}.`;
+    }
+
+    function addStructuredSteps(prompt) {
+      if (prompt.toLowerCase().includes('step') || prompt.toLowerCase().includes('sequential')) {
+        return prompt;
+      }
+      
+      return prompt + ` Structure your response with clear, numbered steps or phases.`;
+    }
+
+    function addConstraintPrecision(prompt) {
+      if (prompt.toLowerCase().includes('exactly') || prompt.toLowerCase().includes('constraint')) {
+        return prompt;
+      }
+      
+      return prompt + ` Be precise and explicit about constraints, formats, and compliance requirements.`;
+    }
+
+    function addExpertiseRequirements(prompt, taskType) {
+      if (prompt.toLowerCase().includes('expert') || prompt.toLowerCase().includes('act as')) {
+        return prompt;
+      }
+      
+      const expertise = {
+        'technical': 'senior engineer with domain expertise',
+        'analytical': 'experienced analyst with critical thinking mastery',
+        'creative': 'accomplished creative professional',
+        'instructional': 'expert educator with pedagogical mastery',
+        'informational': 'subject matter expert with deep domain knowledge'
+      };
+      
+      const expert = expertise[taskType] || 'domain expert';
+      return prompt + ` Approach this as a ${expert} would.`;
+    }
+
+    function addAdvancedReasoning(prompt) {
+      if (prompt.toLowerCase().includes('tradeoff') || prompt.toLowerCase().includes('synthesis')) {
+        return prompt;
+      }
+      
+      return prompt + ` Include comprehensive tradeoff analysis, multiple perspectives, and rigorous synthesis of competing considerations.`;
+    }
+
+    function addMetaOptimization(prompt) {
+      if (prompt.toLowerCase().includes('optimize') || prompt.toLowerCase().includes('framework')) {
+        return prompt;
+      }
+      
+      return prompt + ` Design this with meta-cognition: consider how the instructions themselves could be optimized for clarity, completeness, and effectiveness.`;
+    }
+
+    function addAgentCapabilities(prompt) {
+      if (prompt.toLowerCase().includes('autonomous') || prompt.toLowerCase().includes('agent')) {
+        return prompt;
+      }
+      
+      return prompt + ` Assume autonomous operation with tool usage, planning capabilities, and adaptive decision-making. Include workflow stages, feedback loops, and success criteria.`;
+    }
+
+    function addAdversarialRobustness(prompt) {
+      if (prompt.toLowerCase().includes('ambiguity') || prompt.toLowerCase().includes('robust')) {
+        return prompt;
+      }
+      
+      return prompt + ` Handle ambiguity gracefully: infer intent, resolve contradictions, and acknowledge limitations. Test robustness against edge cases and conflicting requirements.`;
+    }
+
+    function detectTaskType(prompt) {
+      const lower = prompt.toLowerCase();
+      
+      // Creative writing indicators
+      if (lower.match(/write|compose|poem|story|essay|creative|imagine|fiction|narrative|dialogue|scene/i)) {
+        return 'creative';
+      }
+      
+      // Technical indicators
+      if (lower.match(/code|program|function|script|debug|algorithm|implement|develop|build|api|programming/i)) {
+        return 'technical';
+      }
+      
+      // Analytical indicators
+      if (lower.match(/analyze|compare|evaluate|assess|critique|examine|breakdown|determine|identify|reason/i)) {
+        return 'analytical';
+      }
+      
+      // Informational indicators (check for guide/syllabus/study BEFORE instructional to prioritize them)
+      if (lower.match(/guide|tutorial|syllabus|curriculum|study.*material|course.*material|exam.*preparation|study.*guide/i)) {
+        return 'informational';
+      }
+      
+      // Instructional indicators
+      if (lower.match(/explain|teach|guide|tutorial|how|step|instruction|learn|understand|what is|how do|how to|why|what are|translate.*into/i)) {
+        return 'instructional';
+      }
+      
+      // Informational indicators
+      if (lower.match(/summarize|describe|list|inform|overview|background|context|fact|tell|give.*ideas|ideas for|suggestions|complete|exam.*ready/i)) {
+        return 'informational';
+      }
+      
+      return 'generic';
+    }
+
+    function optimizeCreativePrompt(rawPrompt, audience) {
+      const subject = extractSubject(rawPrompt);
+      const creativeType = detectCreativeType(rawPrompt);
+      const existingTones = extractToneIndicators(rawPrompt);
+      
+      let optimized = '';
+      
+      // Build progressive enhancement
+      if (creativeType === 'poem') {
+        optimized = buildPoemPrompt(subject, audience, existingTones);
+      } else if (creativeType === 'story') {
+        optimized = buildStoryPrompt(subject, audience, existingTones);
+      } else if (creativeType === 'essay') {
+        optimized = buildEssayPrompt(subject, audience, existingTones);
+      } else if (creativeType === 'narrative') {
+        optimized = buildNarrativePrompt(subject, audience, existingTones);
+      } else if (creativeType === 'dialogue') {
+        optimized = buildDialoguePrompt(subject, audience, existingTones);
+      } else {
+        optimized = buildGenericCreativePrompt(subject, creativeType, audience, existingTones);
+      }
+      
+      return optimized;
+    }
+
+    function buildPoemPrompt(subject, audience, existingTones) {
+      let prompt = `Write an `;
+      
+      // Add emotional/stylistic descriptors
+      const poemStyles = ['evocative', 'lyrical', 'contemplative', 'immersive', 'compelling', 'resonant'];
+      const emotionalDepth = ['emotionally rich', 'profound', 'resonant', 'moving', 'stirring', 'poignant'];
+      
+      prompt += `${poemStyles[Math.floor(Math.random() * poemStyles.length)]} and ${emotionalDepth[Math.floor(Math.random() * emotionalDepth.length)]} poem`;
+      
+      if (subject) {
+        prompt += ` about ${subject}`;
+      }
+      
+      prompt += ` that uses vivid sensory imagery, expressive language, and natural rhythm to create atmosphere and emotional depth.`;
+      
+      // Add thematic guidance
+      if (subject) {
+        const thematics = [
+          `Explore how ${subject} affects the environment, emotions, and human experience in meaningful ways.`,
+          `Convey the essence, impact, and deeper significance of ${subject} through concrete sensory details and authentic emotion.`,
+          `Capture both the physical beauty and symbolic, metaphorical meaning of ${subject}.`
+        ];
+        prompt += ` ${thematics[Math.floor(Math.random() * thematics.length)]}`;
+      }
+      
+      // Add technique guidance
+      prompt += ` Use descriptive metaphors, vivid imagery, and strong visual details to make the composition immersive, memorable, and emotionally resonant.`;
+      
+      // Add structural guidance
+      prompt += ` Maintain a smooth, natural poetic flow with carefully crafted rhythm, coherent structure, and artistic cohesion throughout.`;
+      
+      // Add language quality
+      prompt += ` Choose precise, evocative word choices that elevate the work and convey subtle emotional nuance.`;
+      
+      // Audience-specific enhancement
+      if (audience === 'expert') {
+        prompt += ` Employ sophisticated literary techniques, demonstrate command of poetic form, and show mastery of language and craft.`;
+      } else if (audience === 'beginner' || audience === 'student') {
+        prompt += ` Ensure accessibility and engagement while preserving poetic beauty and emotional authenticity.`;
+      }
+      
+      return prompt;
+    }
+
+    function buildStoryPrompt(subject, audience, existingTones) {
+      let prompt = `Write a `;
+      
+      const storyQualities = ['compelling', 'engaging', 'vivid', 'immersive', 'gripping', 'captivating'];
+      prompt += `${storyQualities[Math.floor(Math.random() * storyQualities.length)]} story`;
+      
+      if (subject) {
+        prompt += ` centered on ${subject}`;
+      }
+      
+      prompt += ` with well-developed, authentic characters, clear motivation and agency, and meaningful conflict that drives the narrative.`;
+      
+      // Add narrative guidance
+      prompt += ` Build tension and momentum through pacing, reveal character depth through action and dialogue, and create genuine emotional stakes.`;
+      
+      // Add thematic depth
+      prompt += ` Weave thematic elements throughout to create resonance, meaning, and deeper significance beyond surface plot.`;
+      
+      // Add stylistic guidance
+      prompt += ` Use descriptive, evocative language to bring scenes, characters, and settings to life with sensory detail and authenticity.`;
+      
+      // Add world-building
+      prompt += ` Establish a coherent, believable world with consistent internal logic that readers can inhabit and understand.`;
+      
+      // Structural guidance
+      prompt += ` Ensure a cohesive narrative arc with clear progression, satisfying emotional resolution, and appropriate pacing throughout.`;
+      
+      if (audience === 'expert') {
+        prompt += ` Employ sophisticated narrative techniques, subtext, layered meaning, and demonstrate command of the craft.`;
+      } else if (audience === 'beginner' || audience === 'student') {
+        prompt += ` Make the narrative engaging and emotionally resonant while maintaining clarity and readability.`;
+      }
+      
+      return prompt;
+    }
+
+    function buildEssayPrompt(subject, audience, existingTones) {
+      let prompt = `Write a `;
+      
+      const essayTypes = ['thoughtful', 'insightful', 'nuanced', 'persuasive', 'analytical', 'compelling'];
+      prompt += `${essayTypes[Math.floor(Math.random() * essayTypes.length)]} essay`;
+      
+      if (subject) {
+        prompt += ` exploring ${subject}`;
+      }
+      
+      prompt += ` with a clear, compelling thesis statement and well-developed, substantive supporting arguments.`;
+      
+      // Add depth requirements
+      prompt += ` Examine multiple perspectives, viewpoints, and dimensions of the topic while acknowledging complexity, nuance, and legitimate counterarguments.`;
+      
+      // Add evidence and reasoning
+      prompt += ` Support all claims with specific, concrete examples, relevant evidence, and rigorous, logical reasoning that flows coherently.`;
+      
+      // Add voice and style
+      prompt += ` Maintain an engaging, compelling voice and sophisticated, polished prose that reflects thoughtful analysis throughout.`;
+      
+      // Add structure
+      prompt += ` Organize ideas logically with smooth, natural transitions, cohesive paragraphs, and a clear progression from introduction through conclusion.`;
+      
+      // Add depth of analysis
+      prompt += ` Move beyond surface-level observations to explore underlying causes, implications, and interconnections.`;
+      
+      // Audience-specific
+      if (audience === 'expert') {
+        prompt += ` Employ sophisticated argumentative techniques and demonstrate command of the subject matter.`;
+      } else if (audience === 'beginner' || audience === 'student') {
+        prompt += ` Make the essay accessible while building critical thinking and analytical skills.`;
+      }
+      
+      return prompt;
+    }
+
+    function buildNarrativePrompt(subject, audience, existingTones) {
+      let prompt = `Compose a `;
+      
+      const narrativeStyles = ['vivid', 'atmospheric', 'emotionally engaging', 'immersive', 'compelling', 'gripping'];
+      prompt += `${narrativeStyles[Math.floor(Math.random() * narrativeStyles.length)]} narrative`;
+      
+      if (subject) {
+        prompt += ` that explores ${subject}`;
+      }
+      
+      prompt += ` with rich sensory detail, authentic emotional truth, and compelling storytelling.`;
+      
+      // Add character and world-building
+      prompt += ` Develop believable, complex characters with distinct personalities and motivations, and create a coherent world that readers can fully inhabit and understand.`;
+      
+      // Add pacing and tension
+      prompt += ` Build momentum through careful pacing, sustain engagement through dynamic conflict, and create genuine emotional stakes that matter.`;
+      
+      // Add language and style
+      prompt += ` Use precise, evocative language to convey meaning, emotion, and atmosphere effectively throughout.`;
+      
+      // Add narrative flow
+      prompt += ` Ensure clear narrative progression with smooth transitions and coherent structure.`;
+      
+      // Audience-specific
+      if (audience === 'expert') {
+        prompt += ` Employ sophisticated narrative techniques and demonstrate mastery of the form.`;
+      }
+      
+      return prompt;
+    }
+
+    function buildDialoguePrompt(subject, audience, existingTones) {
+      let prompt = `Write an `;
+      
+      const dialogueQualities = ['authentic', 'engaging', 'natural', 'compelling', 'revealing', 'dynamic'];
+      prompt += `${dialogueQualities[Math.floor(Math.random() * dialogueQualities.length)]} dialogue`;
+      
+      if (subject) {
+        prompt += ` about ${subject}`;
+      }
+      
+      prompt += ` that reveals character, advances plot, and feels genuinely realistic.`;
+      
+      // Add character voice
+      prompt += ` Each character should have a distinct, recognizable voice that reflects their background, personality, values, and perspective.`;
+      
+      // Add authenticity
+      prompt += ` Incorporate natural speech patterns, realistic interruptions, and authentic emotional reactions while maintaining clarity.`;
+      
+      // Add subtext and depth
+      prompt += ` Weave subtext throughout to add psychological depth, unspoken tension, and meaningful undercurrents beneath surface conversation.`;
+      
+      // Add pacing and dynamics
+      prompt += ` Vary rhythm, pacing, and dynamics to maintain engagement, create tension, and reflect the emotional stakes of the conversation.`;
+      
+      // Add purpose
+      prompt += ` Ensure every exchange serves the narrative, reveals something essential about characters or situation, or moves the story forward meaningfully.`;
+      
+      return prompt;
+    }
+
+    function buildGenericCreativePrompt(subject, type, audience, existingTones) {
+      let prompt = `Create a `;
+      
+      if (type) {
+        prompt += `${type} `;
+      }
+      
+      if (subject) {
+        prompt += `about ${subject} `;
+      }
+      
+      prompt += `that is vivid, engaging, and emotionally resonant with strong artistic merit.`;
+      
+      prompt += ` Use rich, evocative language, meaningful detail, and authentic voice to bring your creative vision to life with authenticity and impact.`;
+      
+      prompt += ` Focus on sensory imagery, emotional depth, and compelling artistry.`;
+      
+      // Audience-specific
+      if (audience === 'expert') {
+        prompt += ` Demonstrate sophistication in form, technique, thematic depth, and mastery of your craft.`;
+      } else if (audience === 'beginner' || audience === 'student') {
+        prompt += ` Make the work engaging and emotionally accessible while maintaining artistic integrity.`;
+      }
+      
+      return prompt;
+    }
+
+    function detectCreativeType(prompt) {
+      const lower = prompt.toLowerCase();
+      
+      if (lower.match(/poem|verse|stanza|lyric/i)) return 'poem';
+      if (lower.match(/story|tale|fiction|narrative/i)) return 'story';
+      if (lower.match(/essay|article/i)) return 'essay';
+      if (lower.match(/narrative|scene|account/i)) return 'narrative';
+      if (lower.match(/dialogue|conversation|script/i)) return 'dialogue';
+      
+      return null;
+    }
+
+    function optimizeTechnicalPrompt(rawPrompt, audience) {
+      const language = extractTechLanguage(rawPrompt);
+      const subject = extractSubject(rawPrompt);
+      const requirements = extractTechRequirements(rawPrompt);
+      
+      let optimized = `Implement `;
+      
+      if (subject) {
+        optimized += `${subject}`;
+      } else {
+        optimized += `the requested solution`;
+      }
+      
+      if (language) {
+        optimized += ` in ${language}`;
+      }
+      
+      optimized += `.`;
+      
+      // Add code quality and standards
+      optimized += ` Write clean, readable, maintainable code that adheres to language conventions, follows established best practices, and demonstrates solid design principles.`;
+      
+      // Add specific technical guidance
+      if (requirements.includes('error-handling') || requirements.includes('robust')) {
+        optimized += ` Implement comprehensive error handling with meaningful error messages, graceful degradation, and robust input validation.`;
+      } else {
+        optimized += ` Implement proper error handling and input validation.`;
+      }
+      
+      if (requirements.includes('performance') || requirements.includes('efficient')) {
+        optimized += ` Prioritize efficiency, optimize for performance where relevant, and consider scalability and resource usage.`;
+      }
+      
+      if (requirements.includes('documentation') || requirements.includes('example')) {
+        optimized += ` Include clear inline comments, comprehensive docstrings, and practical usage examples demonstrating how to use the code.`;
+      }
+      
+      if (requirements.includes('test') || requirements.includes('verify')) {
+        optimized += ` Consider edge cases, boundary conditions, and ensure reliability through thorough testing.`;
+      }
+      
+      // Add structural organization
+      optimized += ` Organize code logically with meaningful variable names, modular structure, and appropriate separation of concerns.`;
+      
+      // Add best practices
+      optimized += ` Follow DRY (Don't Repeat Yourself) principles, use appropriate design patterns, and maintain consistency throughout.`;
+      
+      // Audience-specific guidance
+      if (audience === 'beginner' || audience === 'student') {
+        optimized += ` Make the solution clear, well-commented, and educational for learning purposes.`;
+      } else if (audience === 'expert' || audience === 'developer') {
+        optimized += ` Employ industry-standard patterns, production-ready code quality, and demonstrate mastery of the language and domain.`;
+      }
+      
+      return optimized;
+    }
+
+    function extractTechRequirements(prompt) {
+      const requirements = [];
+      const lower = prompt.toLowerCase();
+      
+      if (lower.match(/error|exception|handle|robust|validation/i)) requirements.push('error-handling');
+      if (lower.match(/fast|efficient|optimize|performance|speed/i)) requirements.push('performance');
+      if (lower.match(/document|comment|explain|usage|example/i)) requirements.push('documentation');
+      if (lower.match(/test|verify|check|reliable|edge/i)) requirements.push('test');
+      if (lower.match(/secure|safe|protection|vulnerability/i)) requirements.push('security');
+      
+      return requirements;
+    }
+
+    function optimizeAnalyticalPrompt(rawPrompt, audience) {
+      const subject = extractSubject(rawPrompt);
+      const analysisType = rawPrompt.match(/compare|analyze|evaluate|assess|examine|determine|identify/i)?.[0] || 'analyze';
+      
+      let optimized = `${capitalizeFirstLetter(analysisType)} ${subject || 'the subject'} comprehensively and rigorously`;
+      
+      // Add multi-perspective approach
+      optimized += `, examining it from multiple angles, perspectives, and dimensions.`;
+      
+      // Add evidence requirement
+      optimized += ` Support your analysis with specific, concrete evidence, relevant examples, and rigorous, logical reasoning.`;
+      
+      // Add depth and complexity
+      optimized += ` Identify underlying causes, contributing factors, implications, interconnections, and systemic relationships.`;
+      
+      // Add balanced perspective
+      optimized += ` Present multiple viewpoints fairly and objectively, acknowledging the complexity, nuance, and legitimate counterarguments where they exist.`;
+      
+      // Add critical insight
+      optimized += ` Move beyond surface-level observations to draw meaningful conclusions and articulate critical, insightful findings.`;
+      
+      // Add structural clarity
+      optimized += ` Structure your analysis clearly with logical flow, coherent organization, and smooth transitions between ideas.`;
+      
+      // Add limitations awareness
+      optimized += ` Acknowledge limitations, assumptions, and areas of uncertainty where applicable.`;
+      
+      // Audience-specific
+      if (audience === 'expert') {
+        optimized += ` Employ sophisticated analytical frameworks, methodologies, and demonstrate command of domain expertise.`;
+      } else if (audience === 'beginner' || audience === 'student') {
+        optimized += ` Make the analysis accessible while building analytical rigor and critical thinking skills.`;
+      }
+      
+      return optimized;
+    }
+
+    function optimizeInstructionalPrompt(rawPrompt, audience) {
+      // Try to extract the actual subject using the more intelligent extractCoreIntent first
+      let subject = extractCoreIntent(rawPrompt) || extractSubject(rawPrompt);
+      const isTranslation = rawPrompt.toLowerCase().match(/translate/i);
+      
+      let optimized = '';
+      
+      if (isTranslation) {
+        // Special handling for translation tasks
+        const targetLang = rawPrompt.match(/into\s+(\w+)/i);
+        const langName = targetLang ? targetLang[1] : 'the target language';
+        
+        optimized = `Translate the provided text into natural and grammatically correct ${langName} while preserving the original meaning, tone, style, and intent.`;
+        optimized += ` Ensure that the translation sounds fluent and natural to a native ${langName} speaker rather than being a literal, word-for-word conversion.`;
+        optimized += ` If there are cultural references, idiomatic expressions, or contextual nuances, adapt them appropriately while maintaining accuracy and original intent.`;
+        optimized += ` Pay attention to subtle connotations, emotional undertones, and stylistic elements to capture the complete essence of the original.`;
+        optimized += ` Maintain consistency in terminology, tone, and voice throughout the translation.`;
+        optimized += ` If there are ambiguities or multiple valid interpretations in the original, choose the most contextually appropriate translation.`;
+      } else {
+        // Standard instructional prompt
+        optimized = `Explain ${subject || 'the concept'} `;
+        
+        // Add audience-specific framing
+        if (audience === 'beginner' || audience === 'student') {
+          optimized += `in a clear, logically structured, and easy-to-understand manner suitable for someone learning it for the first time while still maintaining technical accuracy.`;
+        } else if (audience === 'expert') {
+          optimized += `comprehensively, with rigorous depth suitable for advanced learners who possess foundational knowledge, while maintaining pedagogical clarity.`;
+        } else {
+          optimized += `in a clear, logically structured, and engaging manner that balances accessibility with accuracy.`;
+        }
+      }
+      
+      if (!isTranslation) {
+        // Add progressive learning structure
+        optimized += ` Begin with an intuitive overview before progressively moving into deeper explanations.`;
+        
+        // Add mechanism and reasoning emphasis
+        optimized += ` Break down complex ideas into sequential steps, explaining not only what happens but why it happens and the underlying mechanisms involved.`;
+        
+        // Add examples and illustrations
+        optimized += ` Use concrete examples, practical illustrations, and relatable analogies to simplify abstract ideas and improve understanding.`;
+        
+        // Add real-world application
+        optimized += ` Connect the concept to real-world applications, practical use cases, and observable phenomena that demonstrate relevance and utility.`;
+        
+        // Add jargon guidance
+        optimized += ` Avoid unnecessary jargon unless it is clearly explained and essential to the discussion.`;
+        
+        // Add flow and engagement
+        optimized += ` Ensure the explanation flows naturally from basic foundations to more advanced understanding while remaining precise, engaging, and educational.`;
+        
+        // Add audience-specific enhancement
+        if (audience === 'beginner' || audience === 'student') {
+          optimized += ` Make connections to familiar concepts to ease learning.`;
+        } else if (audience === 'expert') {
+          optimized += ` Include nuances, edge cases, and advanced implications where relevant.`;
+        }
+      }
+      
+      return optimized;
+    }
+
+    function optimizeInformationalPrompt(rawPrompt, audience) {
+      const subject = extractSubject(rawPrompt) || extractCoreIntent(rawPrompt);
+      const keywords = extractKeywords(rawPrompt);
+      const qualifiers = extractQualifiers(rawPrompt);
+      
+      const isGuide = rawPrompt.toLowerCase().match(/guide|tutorial|roadmap|syllabus|curriculum|study.*material|course.*material/i);
+      const isList = rawPrompt.toLowerCase().match(/give.*ideas|list|ideas for|suggestions|examples/i);
+      const isExamReady = rawPrompt.toLowerCase().match(/exam|preparation|prepare|study/i);
+      
+      let optimized = '';
+      
+      // Build opening based on request type
+      if (isGuide) {
+        const guideType = isExamReady ? 'exam-ready' : 'comprehensive';
+        optimized = `Create a ${guideType} ${isExamReady ? 'study guide and preparation resource' : 'guide'} for ${subject || 'the subject'}`;
+      } else if (isList) {
+        optimized = `Provide a variety of comprehensive, practical, and well-organized options`;
+      } else {
+        optimized = `Provide comprehensive, well-organized, and authoritative information about ${subject || 'the topic'}`;
+      }
+      
+      // Add type-specific guidance
+      if (isGuide) {
+        optimized += ` that covers all essential topics, concepts, definitions, formulas, theorems, and key ideas.`;
+        optimized += ` Structure the content with clear explanations, worked examples, practice problems, and solution strategies.`;
+        optimized += ` Organize material progressively from foundational to advanced concepts.`;
+        if (isExamReady) {
+          optimized += ` Include exam tips, high-yield concepts, common mistakes to avoid, and effective study strategies.`;
+          optimized += ` Ensure comprehensive coverage of the complete syllabus and all examinable topics.`;
+        }
+      } else if (isList) {
+        optimized += ` that are relevant, diverse, and suitable for different needs and preferences where applicable.`;
+        optimized += ` For each option, include a brief explanation of benefits, advantages, practical applicability, or key considerations.`;
+      } else {
+        // Add context and background
+        optimized += ` with relevant background, contextual information, and historical context where applicable.`;
+      }
+      
+      // Add focus and filtering
+      optimized += ` Prioritize significant, important, and relevant details while filtering out peripheral or redundant information.`;
+      
+      // Add clarity and structure
+      optimized += ` Present information in a clear, logical, and well-organized structure that is easy to navigate and understand.`;
+      
+      // Add depth and nuance
+      optimized += ` Include important nuances, considerations, qualifications, and exceptions where they substantively impact understanding.`;
+      
+      // Add practical utility
+      optimized += ` Ensure the information is accurate, useful, actionable, and directly relevant to the reader's needs.`;
+      
+      // Add reliability and sources
+      optimized += ` Ground information in credible sources and distinguish between established facts, well-supported claims, and areas of debate or uncertainty.`;
+      
+      // Audience-specific
+      if (audience === 'expert' || audience === 'professional') {
+        optimized += ` Include advanced topics, emerging developments, and nuanced perspectives suitable for knowledgeable readers.`;
+      } else if (audience === 'beginner' || audience === 'student') {
+        optimized += ` Explain specialized terminology and concepts clearly, making the information accessible to newcomers and learners.`;
+      }
+      
+      return optimized;
+    }
+
+    function optimizeGenericPrompt(rawPrompt, audience) {
+      // Minimal enhancement for unknown types
+      let optimized = capitalizeFirstLetter(rawPrompt.trim());
+      
+      // Remove trailing period and re-add for consistency
+      if (optimized.endsWith('.')) {
+        optimized = optimized.slice(0, -1);
+      }
+      
+      // Add clarity instruction only if it seems needed
+      if (rawPrompt.length < 50 || rawPrompt.match(/\?/)) {
+        optimized += `. Please respond clearly and directly.`;
+      } else {
+        optimized += `.`;
+      }
+      
+      return optimized;
+    }
+
+    function extractSubject(prompt) {
+      // Try to extract what the prompt is about
+      const match = prompt.match(/(about|on|regarding|for)\s+([^.!?\n]+)/i);
+      if (match) return match[2].trim();
+      
+      // Try sentences with "the"
+      const match2 = prompt.match(/(?:write|create|compose|explain|analyze)\s+(?:a\s+)?(?:poem|story|about\s+)?([^.!?\n]{10,50})/i);
+      if (match2) return match2[1].trim();
+      
+      return null;
+    }
+
+    function extractCoreIntent(prompt) {
+      // Extract the actual subject matter and intent more intelligently
+      const lower = prompt.toLowerCase();
+      
+      // FIRST PRIORITY: Look for "What is/are" questions at the END of the prompt (highest priority)
+      const wholePrompt = prompt.trim();
+      const whatIsMatch = wholePrompt.match(/what\s+(?:is|are|about)\s+(?:the\s+)?(.+?)[\.\?]?$/i);
+      if (whatIsMatch && whatIsMatch[1]) {
+        const subject = whatIsMatch[1].trim();
+        if (subject.length > 3 && subject.length < 150) {
+          return subject;
+        }
+      }
+      
+      // SECOND: Look for inline "What is X", "What about X", "Explain X" patterns
+      const questionMatch = prompt.match(/(?:what\s+(?:is|are|about)|explain|describe|define|tell me about)\s+(?:the\s+)?(.+?)(?:\?|\.|\s+(?:in|for|with|using|based|that|and)\s|$)/i);
+      if (questionMatch && questionMatch[1]) {
+        const subject = questionMatch[1].trim();
+        if (subject.length > 3 && subject.length < 150 && !subject.match(/^(a|an|in|for|of|the)/i)) {
+          return subject;
+        }
+      }
+      
+      // THIRD: Look for subject + degree/course patterns like "maths bsc 4th sem"
+      const subjectDegreeMatch = prompt.match(/(?:maths|mathematics|physics|chemistry|english|hindi|computer|programming|biology|history|economics|sociology|psychology|science|arts|commerce)\s+(?:bsc|ba|msc|ma|be|btech|bca)\s+\d?(?:th|st|nd|rd)?(?:\s+sem(?:ester)?)?(?:\s+ou)?/i);
+      if (subjectDegreeMatch) {
+        return subjectDegreeMatch[0].trim();
+      }
+      
+      // FOURTH: Look for just degree/course patterns like "bsc 4th sem"
+      const degreeMatch = prompt.match(/(?:bsc|ba|msc|ma|be|btech|bca)\s+\d?(?:th|st|nd|rd)?(?:\s+sem(?:ester)?)?(?:\s+ou)?/i);
+      if (degreeMatch) {
+        // Try to find subject before the degree
+        const beforeDegree = prompt.substring(0, prompt.indexOf(degreeMatch[0]));
+        const subjectBefore = beforeDegree.match(/(?:maths|mathematics|physics|chemistry|english|hindi|computer|programming|biology|history|economics|sociology|psychology)\b/i);
+        if (subjectBefore) {
+          return `${subjectBefore[0]} ${degreeMatch[0]}`.trim();
+        }
+        return degreeMatch[0].trim();
+      }
+      
+      // FIFTH: Look for subject + qualification patterns
+      const subjectMatch = prompt.match(/(?:maths|mathematics|physics|chemistry|english|hindi|computer|programming|biology|history|economics|sociology|psychology)(?:\s+bsc|\s+ba|\s+msc)?(?:\s+\d)?(?:\s+sem)?/i);
+      if (subjectMatch) {
+        return subjectMatch[0].trim();
+      }
+      
+      // SIXTH: Look for guide/tutorial/course content
+      const guideMatch = prompt.match(/(?:for|of)\s+(.+?)(?:guide|tutorial|course|material|content|syllabus)/i);
+      if (guideMatch) {
+        return guideMatch[1].trim();
+      }
+      
+      // SEVENTH: Extract meaningful non-filler content as fallback
+      const cleaned = prompt
+        .replace(/\b(give|me|the|a|an|is|are|can|could|would|should|please|just|complete|ready|exam|explain|describe|define)\b/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      
+      return cleaned.length > 0 && cleaned.length < 150 ? cleaned : prompt;
+    }
+
+    function extractKeywords(prompt) {
+      // Extract important keywords and topics
+      const keywords = [];
+      
+      // Extract core intent keywords (subjects from questions)
+      const coreIntent = extractCoreIntent(prompt);
+      if (coreIntent && coreIntent.length > 3) {
+        keywords.push(coreIntent);
+      }
+      
+      // Extract course/subject info
+      const courseMatch = prompt.match(/(?:bsc|ba|msc|ma|ug|pg)\s+\d?(?:semester|sem|year)?.*?(?=\s|$)/gi);
+      if (courseMatch) keywords.push(...courseMatch);
+      
+      // Extract specific subjects
+      const subjectMatch = prompt.match(/(?:maths|mathematics|physics|chemistry|english|hindi|computer|programming|biology|history|economics|sociology|psychology)(?:\s+\d)?/gi);
+      if (subjectMatch) keywords.push(...subjectMatch);
+      
+      // Extract university abbreviations
+      const uniMatch = prompt.match(/\b(?:ou|du|ignou|iit|iisc|bits|jnu|amu|bhu)\b/gi);
+      if (uniMatch) keywords.push(...uniMatch);
+      
+      // Extract qualifiers like "exam", "study", "complete", "ready"
+      const qualMatch = prompt.match(/(?:exam|study|complete|ready|comprehensive|full|detailed|thorough|master|learn|understand|prepare)/gi);
+      if (qualMatch) keywords.push(...qualMatch);
+      
+      // Extract domain terms (words that might be topics)
+      const domainTerms = prompt.match(/\b([a-z]{4,}(?:\s+[a-z]{4,})?)\b/gi);
+      if (domainTerms) {
+        const importantTerms = domainTerms.filter(term => 
+          !['the', 'that', 'this', 'from', 'with', 'have', 'based', 'suitable', 'should', 'would', 'about', 'while', 'before'].includes(term.toLowerCase())
+          && term.length < 30
+        );
+        keywords.push(...importantTerms.slice(0, 5)); // Limit to top 5
+      }
+      
+      return [...new Set(keywords)]; // Remove duplicates
+    }
+
+    function extractQualifiers(prompt) {
+      // Extract quality/scope indicators like "complete", "exam-ready", "comprehensive"
+      const lower = prompt.toLowerCase();
+      const qualifiers = [];
+      
+      if (lower.match(/complete|full|comprehensive|thorough/)) qualifiers.push('complete and comprehensive');
+      if (lower.match(/exam|ready|preparation|prepare/)) qualifiers.push('exam-ready');
+      if (lower.match(/detailed|in-depth|deep/)) qualifiers.push('detailed and in-depth');
+      if (lower.match(/beginner|easy|simple|basic/)) qualifiers.push('beginner-friendly');
+      if (lower.match(/advanced|expert|professional|mastery/)) qualifiers.push('advanced and professional-grade');
+      if (lower.match(/quick|short|summary|condensed/)) qualifiers.push('concise and efficient');
+      
+      return qualifiers.length ? qualifiers : ['well-structured and comprehensive'];
+    }
+
+    function rebuildPromptWithIntent(rawPrompt, optimizedOutput) {
+      // Check if the optimized output completely lost the original intent
+      const coreIntent = extractCoreIntent(rawPrompt);
+      const keywords = extractKeywords(rawPrompt);
+      const qualifiers = extractQualifiers(rawPrompt);
+      
+      if (!coreIntent || coreIntent.length < 3) {
+        return optimizedOutput; // No clear intent found
+      }
+      
+      // If output doesn't mention the core subject from input, rebuild it
+      const lowerInput = rawPrompt.toLowerCase();
+      const lowerOutput = optimizedOutput.toLowerCase();
+      const lowerIntent = coreIntent.toLowerCase();
+      
+      // Check if intent keywords are in output
+      // Allow for partial matches (word-by-word)
+      const intentWords = lowerIntent.split(/\s+/).filter(w => w.length > 2);
+      const outputWords = lowerOutput.split(/\s+/);
+      
+      let matchedWords = 0;
+      let criticalMatches = 0; // Track if we have meaningful matches
+      const criticalTerms = ['prompt', 'engineering', 'python', 'javascript', 'java', 'sql', 'api', 'cloud', 'database'];
+      
+      for (let word of intentWords) {
+        if (outputWords.some(ow => ow.includes(word) || word.includes(ow))) {
+          matchedWords++;
+          // Check if this is a "critical" term that indicates the subject was actually mentioned
+          if (criticalTerms.some(ct => word.includes(ct) || ct.includes(word))) {
+            criticalMatches++;
+          }
+        }
+      }
+      
+      // STRICTER threshold: require 80% match AND at least one critical term, OR very high match rate
+      const hasGoodMatch = (matchedWords / intentWords.length) >= 0.8 || (criticalMatches > 0 && matchedWords / intentWords.length >= 0.5);
+      
+      if (!hasGoodMatch && intentWords.length > 0) {
+        // Reconstruct the prompt to preserve intent - put the core intent first
+        let rebuilt = '';
+        
+        // Check if output already starts with an action verb
+        const startsWithAction = lowerOutput.match(/^(create|provide|develop|build|write|generate|explain|design|develop)/i);
+        
+        if (startsWithAction) {
+          // Output already has good structure, prepend the core intent clarification
+          rebuilt = `${startsWithAction[1].charAt(0).toUpperCase() + startsWithAction[1].slice(1)} about **${coreIntent.trim()}** with the following methodology:\n\n${optimizedOutput}`;
+        } else {
+          rebuilt = `Create a comprehensive resource on **${coreIntent.trim()}** using this methodology:\n\n${optimizedOutput}`;
+        }
+        
+        return rebuilt;
+      }
+      
+      return optimizedOutput;
+    }
+
+    function extractTechLanguage(prompt) {
+      const languages = ['python', 'javascript', 'java', 'c\\+\\+', 'c#', 'ruby', 'go', 'rust', 'typescript', 'php', 'swift', 'kotlin', 'scala'];
+      for (let lang of languages) {
+        if (prompt.match(new RegExp(lang, 'i'))) {
+          return prompt.match(new RegExp(lang, 'i'))[0];
+        }
+      }
+      return null;
+    }
+
+    function extractToneIndicators(prompt) {
+      const tones = [];
+      const toneMap = {
+        'formal|professional': 'formal',
+        'casual|friendly|conversational': 'conversational',
+        'poetic|lyrical|evocative': 'evocative',
+        'dark|melancholic|somber': 'somber',
+        'uplifting|hopeful|positive': 'uplifting',
+        'humorous|witty|funny': 'humorous',
+        'mysterious|intriguing': 'intriguing',
+        'vivid|vibrant': 'vivid'
+      };
+      
+      for (let pattern in toneMap) {
+        if (prompt.match(new RegExp(pattern, 'i'))) {
+          tones.push(toneMap[pattern]);
+        }
+      }
+      
+      return tones;
+    }
+
+    function capitalizeFirstLetter(text) {
+      return text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
+    function capitalizeFirst(text) {
+      return capitalizeFirstLetter(text);
+    }
+
+    function extractConstraints(prompt, audience, format) {
+      const constraints = [];
+      
+      const lower = prompt.toLowerCase();
+      
+      // Infer audience if not specified
+      if (!audience) {
+        if (lower.match(/beginner|simple|easy|basic/)) audience = 'beginner';
+        else if (lower.match(/advanced|expert|professional/)) audience = 'expert';
+        else if (lower.match(/student|academic|learn/)) audience = 'student';
+      }
+      
+      if (audience) {
+        constraints.push(`Audience: ${audience}`);
+      }
+
+      if (format) {
+        constraints.push(`Format: ${format}`);
+      }
+
+      if (lower.match(/short|brief|concise|quick/)) {
+        constraints.push(`Length: Keep it concise`);
+      } else if (lower.match(/detailed|comprehensive|thorough|extensive/)) {
+        constraints.push(`Length: Provide comprehensive coverage`);
+      }
+
+      if (lower.match(/formal|professional|business/)) {
+        constraints.push(`Tone: Formal and professional`);
+      } else if (lower.match(/casual|friendly|fun|humorous/)) {
+        constraints.push(`Tone: Casual and friendly`);
+      }
+
+      return constraints;
+    }
+
+    function isComplexTask(intent) {
+      const complex = ['explanation', 'analysis', 'tutorial', 'guide', 'teach'];
+      return complex.some(word => intent.toLowerCase().includes(word));
+    }
+
+    function capitalizeFirst(text) {
+      return text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
+    function displayResults(original, optimized) {
+      // Show results
+      document.getElementById('optimizedPromptText').textContent = optimized;
+      document.getElementById('placeholderDiv').style.display = 'none';
+      document.getElementById('outputContainer').style.display = 'block';
+      document.getElementById('statsDiv').style.display = 'none';
+      document.getElementById('analysisDiv').style.display = 'none';
+
+      // Scroll to results
+      setTimeout(() => {
+        document.getElementById('outputContainer').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 100);
+    }
+
+    function copyToClipboard() {
+      const text = document.getElementById('optimizedPromptText').textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const feedback = document.getElementById('copyFeedback');
+        feedback.classList.add('show');
+        setTimeout(() => feedback.classList.remove('show'), 2000);
+      });
+    }
+
+    function downloadPrompt() {
+      const text = document.getElementById('optimizedPromptText').textContent;
+      const element = document.createElement('a');
+      element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(text));
+      element.setAttribute('download', 'optimized-prompt.txt');
+      element.style.display = 'none';
+      document.body.appendChild(element);
+      element.click();
+      document.body.removeChild(element);
+    }
+
+    function showStatus(show) {
+      document.getElementById('statusDiv').style.display = show ? 'block' : 'none';
+    }
+
+    function clearAll() {
+      document.getElementById('rawPrompt').value = '';
+      document.getElementById('audience').value = '';
+      document.getElementById('format').value = '';
+      document.getElementById('outputContainer').style.display = 'none';
+      document.getElementById('statsDiv').style.display = 'none';
+      document.getElementById('analysisDiv').classList.remove('show');
+      document.getElementById('placeholderDiv').style.display = 'block';
+      document.getElementById('rawPrompt').focus();
+    }
+
+    // Allow Enter to generate (Shift+Enter for newline)
+    document.addEventListener('DOMContentLoaded', function() {
+      const rawPromptElement = document.getElementById('rawPrompt');
+      if (rawPromptElement) {
+        rawPromptElement.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && e.ctrlKey) {
+            generatePrompt();
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
